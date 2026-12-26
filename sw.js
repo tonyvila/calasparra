@@ -3,7 +3,7 @@
 // primero a internet. Si cambian el icono o el manifest, sube el número de CACHE_NAME.
 // Todas las webs de tonyvila.github.io comparten almacenamiento: tocar solo cachés con este prefijo.
 const CACHE_PREFIX = 'calasparra-';
-const CACHE_NAME = CACHE_PREFIX + 'v1';
+const CACHE_NAME = CACHE_PREFIX + 'v2';
 const APP_FILES = [
   './',
   './index.html',
@@ -45,6 +45,8 @@ self.addEventListener('fetch', (event) => {
 });
 
 // La página: la versión de internet si llega a tiempo, si no la copia guardada.
+// Se guarda una sola copia por página, sin lo que va tras «?» (p. ej. ?fbclid=… al abrir el enlace
+// desde Facebook o Instagram), para que sin conexión no salga una copia antigua de otra dirección.
 // La versión de internet se guarda aunque llegue tarde: waitUntil mantiene vivo el service worker hasta entonces.
 function networkFirst(event) {
   const { request } = event;
@@ -56,15 +58,22 @@ function networkFirst(event) {
     .then((response) => {
       if (!response.ok) return undefined;
       const copy = response.clone();
-      return caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      return caches.open(CACHE_NAME).then((cache) => cache.put(pageKey(request), copy));
     })
     .catch(() => {}));
 
   return Promise.race([fromNetwork, timeout(NETWORK_TIMEOUT_MS)]).catch(async () => {
     const cache = await caches.open(CACHE_NAME);
-    const cached = (await cache.match(request, { ignoreSearch: true })) || (await cache.match('./'));
+    const cached = (await cache.match(pageKey(request))) || (await cache.match('./'));
     return cached || fromNetwork;
   });
+}
+
+function pageKey(request) {
+  const url = new URL(request.url);
+  url.search = '';
+  url.hash = '';
+  return url.href;
 }
 
 function timeout(ms) {
