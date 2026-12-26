@@ -160,15 +160,8 @@
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   }
   .card-title { margin-bottom: 12px; font-size: 17px; font-weight: 650; }
-  .steps, .facts, .bullets, .checklist { list-style: none; margin: 0; padding: 0; }
-  .steps { counter-reset: step; }
-  .steps li { counter-increment: step; position: relative; min-height: 24px; padding-left: 36px; color: var(--ink-2); }
-  .steps li + li { margin-top: 10px; }
-  .steps li::before {
-    content: counter(step); position: absolute; left: 0; top: 0;
-    display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-    background: var(--sage-soft); color: var(--sage-ink); font-size: 13px; font-weight: 700;
-  }
+  .facts, .bullets, .checklist { list-style: none; margin: 0; padding: 0; }
+  .card-text { color: var(--ink-2); }
   .facts li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
   .facts li:first-child { padding-top: 0; border-top: 0; }
   .facts li:last-child { padding-bottom: 0; }
@@ -297,11 +290,7 @@
 
     <article class="card" id="casa-llegada">
       <h3 class="card-title">Cómo llegar</h3>
-      <ol class="steps">
-        <li>Ir a <strong>Arrocería Titanium</strong>, en Calasparra.</li>
-        <li>Desde allí, seguir el plano que nos han pasado los dueños.</li>
-        <li>Si hay cualquier duda al llegar, llamar a la casa.</li>
-      </ol>
+      <p class="card-text">Si hay cualquier duda al llegar, llamar a la casa.</p>
       <div class="actions is-multi">
         <a class="action primary" href="https://maps.app.goo.gl/fv4xJ5GFTAN4N6Re8"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>Ver la casa en Maps</a>
         <a class="action" href="tel:+34628327067"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Llamar · 628 327 067</a>
