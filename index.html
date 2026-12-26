@@ -253,7 +253,7 @@
 
   // Cada actividad: time, title, note (qué hacer), nero, info (reserva, coste, notas),
   // status ('pending' = por reservar, 'booked' = reservado), map (búsqueda en Google Maps),
-  // call ({ to, number }), link (enlace dentro de la app) y source (web con más información).
+  // call ({ to, number }), link (botón con su propio texto, a un apartado de la app o a otra web) y source (web con más información).
   const MAP_QUERIES = {
     torreDelReloj: 'Torre del Reloj Calasparra, Murcia, España',
     carniceria: 'Carnicería El Pipa, Calasparra, Murcia, España',
@@ -277,8 +277,7 @@
           note: 'Recoger las llaves, instalarse, repartir habitaciones y guardar la comida. Check-in a partir de las 13:00.',
           nero: 'Sí, acceso al interior y exterior confirmado con el propietario.',
           info: 'Reserva confirmada (correo de Airbnb).',
-          link: { href: '#casa-llegada', text: 'Cómo llegar' },
-          source: 'https://www.airbnb.co.uk/rooms/1231303833464072115',
+          link: { href: 'https://maps.app.goo.gl/FscrqrtbdK6RkdCg8', text: 'Cómo llegar' },
         },
         {
           time: '14:00–15:30',
