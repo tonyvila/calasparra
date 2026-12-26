@@ -136,12 +136,6 @@
   .status .i { width: 14px; height: 14px; stroke-width: 2.2; }
   .event-title { font-size: 17px; line-height: 1.3; font-weight: 650; letter-spacing: -0.005em; }
   .event-note { margin-top: 6px; color: var(--ink-2); font-size: 15px; }
-  .event-info {
-    display: flex; gap: 8px; margin-top: 12px; padding: 10px 12px;
-    border-radius: 12px; background: var(--fill); color: var(--ink-2);
-    font-size: 14px; line-height: 1.45;
-  }
-  .event-info .i { width: 16px; height: 16px; margin-top: 2px; color: var(--muted); }
   .footnote { margin: 8px 2px 24px; color: var(--muted); font-size: 13px; text-align: center; }
 
   /* Botones */
@@ -261,7 +255,6 @@
   <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
   <symbol id="i-navigation" viewBox="0 0 24 24"><path d="M4 11l16-7-7 16-2-7z"/></symbol>
-  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></symbol>
@@ -372,7 +365,7 @@
 <script>
   // ---- Contenido del viaje: editar aquí ----
 
-  // Cada actividad: time, title, note (qué hacer), info (reserva, coste, notas),
+  // Cada actividad: time, title, note (qué hacer),
   // status ('pending' = por reservar, 'booked' = reservado), map (búsqueda en Google Maps),
   // call ({ to, number }), link ({ href, text, icon }: botón a un apartado de la app o a otra web)
   // y source (web con más información). Cada día: iso (fecha, para abrir el de hoy), weekday,
@@ -401,41 +394,35 @@
           time: '13:00–14:00',
           title: 'Llegada y check-in en Casa del Cura',
           note: 'Recoger las llaves, instalarse, repartir habitaciones y guardar la comida. Check-in a partir de las 13:00.',
-          info: 'Reserva confirmada (correo de Airbnb).',
           link: { href: 'https://maps.app.goo.gl/FscrqrtbdK6RkdCg8', text: 'Cómo llegar', icon: 'navigation' },
         },
         {
           time: '14:00–15:30',
           title: 'Comida en Casa del Cura',
           note: 'Comida que traeremos nosotros: tortilla de patatas, ensalada y pechugas de la abuela.',
-          info: 'No hace falta comprar ni reservar la comida.',
         },
         {
           time: '16:00–17:30',
           title: 'Paseo por Calasparra y café en terraza',
           note: 'Casa Granero, Torre del Reloj, mirador de San José e iglesia de los Santos (exteriores). Dar una vuelta y tomar un café en una terraza; opción: Cafetería Pinver.',
-          info: 'Ruta de 3 km, adaptable. Café según disponibilidad.',
           map: MAP_QUERIES.torreDelReloj,
         },
         {
           time: '17:30–18:00',
           title: 'Comprar carne en Carnicería El Pipa',
-          note: 'Comprar carne para la barbacoa del 1 de enero y los días siguientes. Carnicería tradicional recomendada por el propietario; si se necesita un corte concreto, encargarlo antes.',
-          info: 'Horario habitual del miércoles: 17:30–21:00; confirmar horario navideño.',
+          note: 'Comprar carne para la barbacoa del 1 de enero y los días siguientes. Carnicería tradicional recomendada por el propietario; si se necesita un corte concreto, encargarlo antes. Confirmar si cambia el horario por Navidad.',
           map: MAP_QUERIES.carniceria,
         },
         {
           time: '18:00–18:45',
           title: 'Comprar en Consum',
-          note: 'Comprar lo que falte para los siguientes días: uvas, desayunos, fruta, pan, bebidas, carbón y demás provisiones para la barbacoa.',
-          info: 'Av. Juan Ramón Jiménez, 156. Horario publicado del miércoles: 09:00–21:30. El 31 cierra a las 18:00 y el 1 está cerrado.',
+          note: 'Comprar lo que falte para los siguientes días: uvas, desayunos, fruta, pan, bebidas, carbón y demás provisiones para la barbacoa. Ojo: el 31 cierra a las 18:00 y el 1 está cerrado.',
           map: MAP_QUERIES.consum,
         },
         {
           time: '19:30',
           title: 'Cena en casa',
           note: 'Volver a la casa, guardar las compras y cenar tranquilamente en familia.',
-          info: 'Preparar los ingredientes y revisar que no falte nada para los próximos días.',
         },
         {
           time: '21:00',
@@ -457,7 +444,6 @@
           title: 'Visita turística a la Cueva del Puerto',
           status: 'booked',
           note: 'Llegar a las 11:00 para recepción. Visita guiada de 700 m, aprox. 75 min.',
-          info: 'Reserva confirmada para el turno de las 11:30. Tarifa publicada: 16 € general, 14 € niños/pensionistas, menores de 4 años gratis.',
           map: MAP_QUERIES.cuevaDelPuerto,
           call: { to: 'la cueva', number: '643 701 056' },
           source: 'https://cuevadelpuerto.es/visita-turistica/',
@@ -467,7 +453,6 @@
           title: 'Comida en Asador El Valle',
           status: 'booked',
           note: 'Arroz de marisco para 4 y arroz de conejo para 2, encargados. Mesa en terraza acristalada y climatizada.',
-          info: 'Reserva confirmada a las 14:00. Av. Ntra. Sra. de la Esperanza, 3, Valle del Sol.',
           map: MAP_QUERIES.asadorElValle,
           call: { to: 'el Asador', number: '641 117 820' },
         },
@@ -475,15 +460,13 @@
           time: '16:00–16:45',
           title: 'Visita al yacimiento Cabezo Negro',
           note: 'Paseo circular de unos 750 m por el yacimiento volcánico, con paneles interpretativos, mirador y zonas de descanso. Visita rápida después del Asador.',
-          info: 'Gratis y de acceso libre. No requiere reserva.',
           map: MAP_QUERIES.cabezoNegro,
           source: 'https://www.turismoregiondemurcia.es/es/lugar_de_interes/volcan-cabezo-negro-9446/',
         },
         {
           time: '20:00–00:00',
           title: 'Nochevieja familiar',
-          note: 'Cena, juegos y campanadas en la casa. Opción: campanadas públicas en Torre del Reloj a medianoche.',
-          info: 'Campanadas públicas anunciadas; confirmar antes de salir.',
+          note: 'Cena, juegos y campanadas en la casa. Opción: campanadas públicas en Torre del Reloj a medianoche (confirmar que se celebran antes de salir).',
           map: MAP_QUERIES.torreDelReloj,
           source: 'https://www.fiestasmurcia.com/fiestas/calasparra/navidad',
         },
@@ -501,23 +484,20 @@
           time: '10:00–10:30',
           title: 'Mirador de las Lomas',
           note: 'Parada en coche de camino al santuario. Panorámica del río Segura y los arrozales.',
-          info: 'Gratis. No esperar arrozales verdes en invierno.',
           map: 'Mirador de las Lomas Calasparra, Murcia, España',
           source: 'https://itrem.carm.es/es/mirador/mirador-de-las-lomas-5066/',
         },
         {
           time: '10:45–11:30',
           title: 'Santuario Virgen de la Esperanza',
-          note: 'Ver la fachada excavada en roca, jardines y entorno del río. El santuario está a 6 km del pueblo.',
-          info: 'Entrada gratuita. El horario general no garantiza apertura en festivos.',
+          note: 'Ver la fachada excavada en roca, jardines y entorno del río. El santuario está a 6 km del pueblo. Al ser festivo, puede que no abra.',
           map: MAP_QUERIES.santuario,
           source: 'https://itrem.carm.es/es/monumento/santuario-de-la-virgen-de-la-esperanza-345/',
         },
         {
           time: '11:30–13:15',
           title: 'Senda de la Huertecica (Cañaverosa)',
-          note: 'PR-MU 109, 4,4 km según Murcia Natural; recorrido de ribera y tramo panorámico. Acortar si hace frío o hay cansancio.',
-          info: 'Gratis. Comprobar vado, estado y avisos antes de entrar. Evitar tras lluvias.',
+          note: 'PR-MU 109, 4,4 km según Murcia Natural; recorrido de ribera y tramo panorámico. Acortar si hace frío o hay cansancio. Evitarla si ha llovido, y antes de entrar comprobar el vado y los avisos.',
           map: 'Punto de Información Cañaverosa Calasparra, Murcia, España',
           source: 'https://murcianatural.carm.es/w/sendero-panor%C3%A1mico-para-poder-disfrutar-de-la-reserva-natural-de-ca%C3%B1averosa',
         },
@@ -525,7 +505,6 @@
           time: '13:30–15:30',
           title: 'Barbacoa en Casa del Cura',
           note: 'Tony prepara la barbacoa y comemos en familia, con la carne comprada el día 30 en Carnicería El Pipa.',
-          info: 'La casa dispone de barbacoa exterior. Comprar carne, carbón o combustible adecuado y acompañamientos el 30/12.',
         },
         {
           time: '15:30 en adelante',
@@ -551,8 +530,7 @@
           time: '10:30–12:30',
           title: 'Fuentes del Marqués (Caravaca)',
           status: 'pending',
-          note: 'Paseo por el paraje natural, entre manantiales, árboles y senderos. Volver a Casa del Cura para comer.',
-          info: 'Acceso gratuito; reserva previa en fines de semana. Comprobar plazas y reservar turno de mañana.',
+          note: 'Paseo por el paraje natural, entre manantiales, árboles y senderos. Volver a Casa del Cura para comer. Es gratis, pero los fines de semana hay que reservar antes: pedir turno de mañana.',
           map: MAP_QUERIES.fuentesDelMarques,
           source: 'https://lasfuentesdelmarques.com/',
         },
@@ -565,7 +543,6 @@
           time: '15:00 en adelante',
           title: 'Recoger, check-out y viaje de vuelta',
           note: 'Recoger equipaje, revisar la casa, devolver las llaves y regresar a casa.',
-          info: 'El propietario ha autorizado la salida después de comer.',
           link: { href: '#casa-salida', text: 'Antes de irnos', icon: 'check-circle' },
         },
       ],
@@ -681,7 +658,6 @@
         badge && h('p', { class: badge.className }, icon(badge.icon), badge.text),
         h('h3', { class: 'event-title' }, item.title),
         item.note && h('p', { class: 'event-note' }, item.note),
-        item.info && h('p', { class: 'event-info' }, icon('info'), h('span', null, item.info)),
         actions.length > 0 && h('div', { class: actions.length > 1 ? 'actions is-multi' : 'actions' }, actions)));
   }
 
