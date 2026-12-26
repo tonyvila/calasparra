@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#66775A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Calasparra">
+<title>Calasparra · Escapada en familia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+  :root {
+    --sage: #66775A;
+    --sage-ink: #4F5F45;
+    --sage-soft: #E6EADF;
+    --ink: #2E2B26;
+    --muted: #6B665C;
+    --paper: #F7F5F0;
+    --card: #FFFFFF;
+    --line: #E7E2D8;
+    --accent: #934A26;
+    --accent-soft: #F6E7DE;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    --tabbar-height: 64px;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.5 var(--sans);
+    padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+  }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+
+  .hero {
+    background: var(--sage);
+    color: #fff;
+    padding: max(28px, calc(env(safe-area-inset-top) + 16px)) 20px 28px;
+  }
+  .hero-inner { max-width: 640px; margin: 0 auto; padding: 0 4px; }
+  .eyebrow { margin: 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
+  .hero h1 { margin: 4px 0 6px; font: 600 40px/1.1 var(--serif); letter-spacing: .01em; }
+  .hero-meta { margin: 0; font-size: 15px; opacity: .95; }
+
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 32px; }
+  .view[hidden] { display: none; }
+  .section-title {
+    margin: 4px 4px 12px;
+    font: 600 24px/1.2 var(--serif);
+    font-variant: small-caps;
+    letter-spacing: .03em;
+    color: var(--sage-ink);
+  }
+  .section-intro { margin: -6px 4px 14px; color: var(--muted); font-size: 15px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .card-title { margin: 0 0 8px; font: 600 19px/1.25 var(--serif); }
+  .card ul, .card ol { margin: 0; padding-left: 20px; }
+  .card li + li { margin-top: 4px; }
+
+  /* Itinerario */
+  .day-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 6px; }
+  .day-num { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sage-ink); }
+  .day-head h3 { margin: 0; font: 600 20px/1.25 var(--serif); }
+  .day-date { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .timeline { list-style: none; margin: 0; padding: 0 !important; }
+  .timeline li { padding: 14px 0; border-top: 1px solid var(--line); margin: 0 !important; }
+  .timeline li:first-child { border-top: 0; padding-top: 6px; }
+  .time { margin: 0 0 2px; font-size: 14px; font-weight: 700; color: var(--sage-ink); font-variant-numeric: tabular-nums; }
+  .item-title { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; }
+  .item-note { margin: 4px 0 0; }
+  .item-extra { display: flex; gap: 8px; margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+  .item-extra strong { color: var(--ink); font-weight: 600; }
+  .badge {
+    display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 12px; font-weight: 700; vertical-align: 2px; white-space: nowrap;
+  }
+  .badge-booked { background: var(--sage-soft); color: var(--sage-ink); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px;
+    border-radius: 999px; background: var(--sage-soft); color: var(--sage-ink);
+    font-size: 15px; font-weight: 600; text-decoration: none;
+  }
+  .btn:active { filter: brightness(.94); }
+
+  /* Casa */
+  .facts { list-style: none; padding: 0 !important; }
+  .facts li { display: flex; gap: 10px; }
+  .icon { width: 1.4em; flex: none; text-align: center; }
+
+  /* Sitios */
+  .group-title { margin: 0 0 2px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .place-list { list-style: none; padding: 0 !important; }
+  .place-list li { margin: 0 !important; }
+  .place-list a {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 48px; padding: 10px 0; border-top: 1px solid var(--line);
+    color: inherit; text-decoration: none;
+  }
+  .place-list li:first-child a { border-top: 0; }
+  .place-list .go { flex: none; color: var(--sage-ink); font-size: 14px; font-weight: 600; }
+
+  /* Barra de pestañas */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    display: flex; justify-content: center;
+    background: rgba(255, 255, 255, .94);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    backdrop-filter: saturate(1.4) blur(12px);
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tabbar a {
+    flex: 1; max-width: 200px; height: var(--tabbar-height);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600;
+  }
+  .tabbar a[aria-current="page"] { color: var(--sage-ink); }
+  .tabbar svg { width: 24px; height: 24px; }
+
+  /* Aviso para instalarla */
+  .install {
+    position: fixed; z-index: 11;
+    left: 12px; right: 12px; bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 12px);
+    max-width: 616px; margin: 0 auto;
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 8px 12px 14px; border-radius: 14px;
+    background: var(--ink); color: #fff; font-size: 15px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+  }
+  .install[hidden], .install button[hidden] { display: none; }
+  .install p { margin: 0; flex: 1; }
+  .install button { font: inherit; font-weight: 600; border: 0; cursor: pointer; }
+  .install-action { min-height: 40px; padding: 8px 14px; border-radius: 999px; background: #fff; color: var(--ink); }
+  .install-close { width: 40px; height: 40px; border-radius: 999px; background: transparent; color: #fff; font-size: 22px; line-height: 1; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">Escapada en familia</p>
+    <h1>Calasparra</h1>
+    <p class="hero-meta">30 dic – 2 ene · Casa del Cura</p>
+    <p class="hero-meta">7 adultos, 1 niño y Nero</p>
+  </div>
+</header>
+
+<main>
+  <section id="plan" class="view" aria-labelledby="plan-title">
+    <h2 class="section-title" id="plan-title">Itinerario</h2>
+    <p class="section-intro">Horarios orientativos, salvo los actos con hora publicada.</p>
+    <div id="days"></div>
+  </section>
+
+  <section id="casa" class="view" aria-labelledby="casa-title" hidden>
+    <h2 class="section-title" id="casa-title">Casa del Cura</h2>
+
+    <div class="card" id="casa-llegada">
+      <h3 class="card-title">Cómo llegar</h3>
+      <ol>
+        <li>Ir a <strong>Arrocería Titanium</strong>, en Calasparra.</li>
+        <li>Desde allí, seguir el plano que nos han pasado los dueños.</li>
+        <li>Si hay cualquier duda al llegar, llamar a la casa.</li>
+      </ol>
+      <div class="actions">
+        <a class="btn" href="https://maps.app.goo.gl/fv4xJ5GFTAN4N6Re8">Ver la casa en Maps</a>
+        <a class="btn" href="tel:+34628327067">Llamar · 628 327 067</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">En la casa</h3>
+      <ul class="facts">
+        <li><span class="icon" aria-hidden="true">🔑</span><span>Entrada a partir de las 13:00 del miércoles; salida el sábado después de comer</span></li>
+        <li><span class="icon" aria-hidden="true">📶</span><span>WiFi (la contraseña te la pasa Tony)</span></li>
+        <li><span class="icon" aria-hidden="true">🔥</span><span>Salón con chimenea central</span></li>
+        <li><span class="icon" aria-hidden="true">🍳</span><span>Cocina equipada, abierta al comedor</span></li>
+        <li><span class="icon" aria-hidden="true">🍖</span><span>Barbacoa exterior</span></li>
+        <li><span class="icon" aria-hidden="true">🎲</span><span>Juegos de mesa</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Normas</h3>
+      <ul>
+        <li>No se fuma dentro de la casa.</li>
+        <li>Nero puede estar dentro y fuera: lo ha confirmado el propietario.</li>
+        <li>Las toallas usadas, a los cestos.</li>
+        <li>Dejar la casa como la encontramos.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="casa-salida">
+      <h3 class="card-title">Antes de irnos</h3>
+      <ul>
+        <li>Sacar la basura.</li>
+        <li>Cerrar ventanas y puertas.</li>
+        <li>Apagar aires, radiadores y chimenea.</li>
+        <li>Dejar las llaves en el cajón indicado.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="sitios" class="view" aria-labelledby="sitios-title" hidden>
+    <h2 class="section-title" id="sitios-title">Sitios</h2>
+    <p class="section-intro">Lo que recomiendan los dueños de la casa. Cada sitio se abre en Google Maps.</p>
+    <div id="places"></div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Secciones">
+  <a href="#plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+    Plan
+  </a>
+  <a href="#casa">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>
+    Casa
+  </a>
+  <a href="#sitios">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+    Sitios
+  </a>
+</nav>
+
+<div class="install" id="install" role="status" hidden>
+  <p id="install-text"></p>
+  <button class="install-action" id="install-button" type="button" hidden>Instalar</button>
+  <button class="install-close" id="install-close" type="button" aria-label="Cerrar aviso">×</button>
+</div>
+
+<script>
+  // ---- Contenido del viaje: editar aquí ----
+
+  // Cada actividad: time, title, note (qué hacer), nero, info (reserva, coste, notas),
+  // status ('pending' = por reservar, 'booked' = reservado), map (búsqueda en Google Maps),
+  // call ({ to, number }), link (enlace dentro de la app) y source (web con más información).
+  const MAP_QUERIES = {
+    torreDelReloj: 'Torre del Reloj Calasparra, Murcia, España',
+    carniceria: 'Carnicería El Pipa, Calasparra, Murcia, España',
+    consum: 'Consum Av. Juan Ramón Jiménez 156, Calasparra, Murcia, España',
+    cuevaDelPuerto: 'Cueva del Puerto Calasparra Murcia España',
+    asadorElValle: 'Asador El Valle Avenida Nuestra Señora de la Esperanza 3 Valle del Sol Calasparra Murcia España',
+    cabezoNegro: 'Yacimiento geológico del Cabezo Negro Calasparra Murcia España',
+    santuario: 'Santuario Virgen de la Esperanza Calasparra, Murcia, España',
+    fuentesDelMarques: 'Fuentes del Marqués Caravaca de la Cruz, Murcia, España',
+  };
+
+  const DAYS = [
+    {
+      label: 'Día 1',
+      title: 'Llegada',
+      date: 'Mié 30 dic',
+      items: [
+        {
+          time: '13:00–14:00',
+          title: 'Llegada y check-in en Casa del Cura',
+          note: 'Recoger las llaves, instalarse, repartir habitaciones y guardar la comida. Check-in a partir de las 13:00.',
+          nero: 'Sí, acceso al interior y exterior confirmado con el propietario.',
+          info: 'Reserva confirmada (correo de Airbnb).',
+          link: { href: '#casa-llegada', text: 'Cómo llegar' },
+          source: 'https://www.airbnb.co.uk/rooms/1231303833464072115',
+        },
+        {
+          time: '14:00–15:30',
+          title: 'Comida en Casa del Cura',
+          note: 'Comida que traeremos nosotros: tortilla de patatas, ensalada y pechugas de la abuela.',
+          nero: 'Sí, en casa.',
+          info: 'No hace falta comprar ni reservar la comida.',
+        },
+        {
+          time: '16:00–17:30',
+          title: 'Paseo por Calasparra y café en terraza',
+          note: 'Casa Granero, Torre del Reloj, mirador de San José e iglesia de los Santos (exteriores). Dar una vuelta y tomar un café en una terraza; opción: Cafetería Pinver.',
+          nero: 'Sí, en calles y plazas; confirmar que admiten a Nero en la terraza.',
+          info: 'Ruta de 3 km, adaptable. Café según disponibilidad.',
+          map: MAP_QUERIES.torreDelReloj,
+          call: { to: 'Pinver', number: '630 066 476' },
+          source: 'https://www.turismoregiondemurcia.es/es/ruta/ruta-casco-antiguo-villa-calasparra-1421/',
+        },
+        {
+          time: '17:30–18:00',
+          title: 'Comprar carne en Carnicería El Pipa',
+          note: 'Comprar carne para la barbacoa del 1 de enero y los días siguientes. Carnicería tradicional recomendada por el propietario; si se necesita un corte concreto, encargarlo antes.',
+          nero: 'Turnarse para entrar; acceso con perro no confirmado.',
+          info: 'Horario habitual del miércoles: 17:30–21:00; confirmar horario navideño.',
+          map: MAP_QUERIES.carniceria,
+          call: { to: 'la carnicería', number: '968 720 604' },
+        },
+        {
+          time: '18:00–18:45',
+          title: 'Comprar en Consum',
+          note: 'Comprar lo que falte para los siguientes días: uvas, desayunos, fruta, pan, bebidas, carbón y demás provisiones para la barbacoa.',
+          nero: 'Turnarse para entrar; no dejar a Nero solo en el coche.',
+          info: 'Av. Juan Ramón Jiménez, 156. Horario publicado del miércoles: 09:00–21:30. El 31 cierra a las 18:00 y el 1 está cerrado.',
+          map: MAP_QUERIES.consum,
+          source: 'https://www.consum.es/supermercados/calasparra-avda-juan-ramon-jimenez/',
+        },
+        {
+          time: '19:30',
+          title: 'Cena en casa',
+          note: 'Volver a la casa, guardar las compras y cenar tranquilamente en familia.',
+          nero: 'Sí, en casa.',
+          info: 'Preparar los ingredientes y revisar que no falte nada para los próximos días.',
+        },
+        {
+          time: '21:00',
+          title: 'Noche de juegos de mesa',
+          note: 'Después de cenar, jugar a juegos de mesa en familia.',
+          nero: 'Sí, en casa.',
+        },
+      ],
+    },
+    {
+      label: 'Día 2',
+      title: 'Nochevieja',
+      date: 'Jue 31 dic',
+      items: [
+        {
+          time: '11:30–12:45',
+          title: 'Visita turística a la Cueva del Puerto',
+          status: 'pending',
+          note: 'Llegar a las 11:00 para recepción. Visita guiada de 700 m, aprox. 75 min. Al finalizar, ir al Asador El Valle con margen para la reserva de las 14:00.',
+          nero: 'No admiten mascotas (solo perros guía). Organizar que un adulto esté con Nero fuera de la cueva; no dejarlo solo en el coche.',
+          info: 'Pendiente de reservar el turno de las 11:30. Tarifa publicada: 16 € general, 14 € niños/pensionistas, menores de 4 años gratis. Confirmar festivos y disponibilidad.',
+          map: MAP_QUERIES.cuevaDelPuerto,
+          call: { to: 'la cueva', number: '643 701 056' },
+          source: 'https://cuevadelpuerto.es/visita-turistica/',
+        },
+        {
+          time: '14:00–15:30',
+          title: 'Comida en Asador El Valle',
+          status: 'booked',
+          note: 'Arroz de marisco para 4 y arroz de conejo para 2, encargados. Mesa en terraza acristalada y climatizada.',
+          nero: 'Confirmar que Nero puede estar en la terraza acristalada.',
+          info: 'Reserva confirmada a las 14:00. Av. Ntra. Sra. de la Esperanza, 3, Valle del Sol.',
+          map: MAP_QUERIES.asadorElValle,
+          call: { to: 'el Asador', number: '641 117 820' },
+        },
+        {
+          time: '16:00–16:45',
+          title: 'Visita al yacimiento Cabezo Negro',
+          note: 'Paseo circular de unos 750 m por el yacimiento volcánico, con paneles interpretativos, mirador y zonas de descanso. Visita rápida después del Asador.',
+          nero: 'Sí, paseo exterior con Nero sujeto; respetar la señalización.',
+          info: 'Gratis y de acceso libre. No requiere reserva.',
+          map: MAP_QUERIES.cabezoNegro,
+          source: 'https://www.turismoregiondemurcia.es/es/lugar_de_interes/volcan-cabezo-negro-9446/',
+        },
+        {
+          time: '20:00–00:00',
+          title: 'Nochevieja familiar',
+          note: 'Cena, juegos y campanadas en la casa. Opción: campanadas públicas en Torre del Reloj a medianoche.',
+          nero: 'Sí en casa. Mejor evitar petardos y aglomeraciones; mantener puertas cerradas.',
+          info: 'Campanadas públicas anunciadas; confirmar antes de salir.',
+          map: MAP_QUERIES.torreDelReloj,
+          source: 'https://www.fiestasmurcia.com/fiestas/calasparra/navidad',
+        },
+      ],
+    },
+    {
+      label: 'Día 3',
+      title: 'Año Nuevo',
+      date: 'Vie 1 ene',
+      items: [
+        {
+          time: '10:00–10:30',
+          title: 'Mirador de las Lomas',
+          note: 'Parada en coche de camino al santuario. Panorámica del río Segura y los arrozales.',
+          nero: 'Sí, exterior; mantenerlo sujeto.',
+          info: 'Gratis. No esperar arrozales verdes en invierno.',
+          map: 'Mirador de las Lomas Calasparra, Murcia, España',
+          source: 'https://itrem.carm.es/es/mirador/mirador-de-las-lomas-5066/',
+        },
+        {
+          time: '10:45–11:30',
+          title: 'Santuario Virgen de la Esperanza',
+          note: 'Ver la fachada excavada en roca, jardines y entorno del río. El santuario está a 6 km del pueblo.',
+          nero: 'Exterior: confirmar señalización. Interior no confirmado; turnarse.',
+          info: 'Entrada gratuita. El horario general no garantiza apertura en festivos.',
+          map: MAP_QUERIES.santuario,
+          source: 'https://itrem.carm.es/es/monumento/santuario-de-la-virgen-de-la-esperanza-345/',
+        },
+        {
+          time: '11:30–13:15',
+          title: 'Senda de la Huertecica (Cañaverosa)',
+          note: 'PR-MU 109, 4,4 km según Murcia Natural; recorrido de ribera y tramo panorámico. Acortar si hace frío o hay cansancio.',
+          nero: 'Confirmar normas de la reserva; correa siempre.',
+          info: 'Gratis. Comprobar vado, estado y avisos antes de entrar. Evitar tras lluvias.',
+          map: 'Punto de Información Cañaverosa Calasparra, Murcia, España',
+          source: 'https://murcianatural.carm.es/w/sendero-panor%C3%A1mico-para-poder-disfrutar-de-la-reserva-natural-de-ca%C3%B1averosa',
+        },
+        {
+          time: '13:30–15:30',
+          title: 'Barbacoa en Casa del Cura',
+          note: 'Tony prepara la barbacoa y comemos en familia, con la carne comprada el día 30 en Carnicería El Pipa.',
+          nero: 'Sí, puede acompañarnos.',
+          info: 'La casa dispone de barbacoa exterior. Comprar carne, carbón o combustible adecuado y acompañamientos el 30/12.',
+        },
+        {
+          time: '15:30 en adelante',
+          title: 'Tarde en casa (paseo opcional)',
+          note: 'Descansar en familia después de la barbacoa. Si apetece, dar una vuelta por los alrededores de la casa con Nero.',
+          nero: 'Sí, en casa y de paseo.',
+        },
+      ],
+    },
+    {
+      label: 'Día 4',
+      title: 'Vuelta a casa',
+      date: 'Sáb 2 ene',
+      items: [
+        {
+          time: '10:30–12:30',
+          title: 'Fuentes del Marqués (Caravaca)',
+          status: 'pending',
+          note: 'Paseo por el paraje natural, entre manantiales, árboles y senderos. Volver a Casa del Cura para comer.',
+          nero: 'Sí, sujeto según norma oficial.',
+          info: 'Acceso gratuito; reserva previa en fines de semana. Comprobar plazas y reservar turno de mañana.',
+          map: MAP_QUERIES.fuentesDelMarques,
+          source: 'https://lasfuentesdelmarques.com/',
+        },
+        {
+          time: '13:30–15:00',
+          title: 'Comida en Casa del Cura',
+          note: 'Comer en familia en la casa antes de emprender el viaje de vuelta.',
+          nero: 'Sí, en casa.',
+        },
+        {
+          time: '15:00 en adelante',
+          title: 'Recoger, check-out y viaje de vuelta',
+          note: 'Recoger equipaje, revisar la casa, devolver las llaves y regresar a casa.',
+          nero: 'Sí, en coche y paradas.',
+          info: 'El propietario ha autorizado la salida después de comer.',
+          link: { href: '#casa-salida', text: 'Antes de irnos' },
+        },
+      ],
+    },
+  ];
+
+  // Sin `query`, se busca "<nombre>, Calasparra, Murcia, España" en Google Maps.
+  const PLACES = [
+    {
+      group: 'Dónde comer',
+      items: [
+        { name: 'Tasca de Noah' },
+        { name: 'El Casino' },
+        { name: 'Arrocería Titanium' },
+        { name: 'El Cantero' },
+        { name: 'Asador El Valle', query: MAP_QUERIES.asadorElValle },
+      ],
+    },
+    {
+      group: 'Para comprar',
+      items: [
+        { name: 'Supermercado Consum', query: MAP_QUERIES.consum },
+        { name: 'Carnicería El Pipa', query: MAP_QUERIES.carniceria },
+      ],
+    },
+    {
+      group: 'Para tomar algo',
+      items: [{ name: 'El Hospicio' }],
+    },
+    {
+      group: 'Qué visitar',
+      items: [
+        { name: 'Santuario Virgen de la Esperanza', query: MAP_QUERIES.santuario },
+        { name: 'Cueva del Puerto', query: MAP_QUERIES.cuevaDelPuerto },
+        { name: 'Yacimiento Cabezo Negro', query: MAP_QUERIES.cabezoNegro },
+        { name: 'Fuentes del Marqués', query: MAP_QUERIES.fuentesDelMarques },
+      ],
+    },
+  ];
+
+  // ---- A partir de aquí, la app ----
+
+  function h(tag, attrs, ...children) {
+    const el = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs || {})) {
+      if (value != null) el.setAttribute(key, value);
+    }
+    el.append(...children.flat().filter((child) => child != null && child !== false && child !== ''));
+    return el;
+  }
+
+  function mapsSearchUrl(query) {
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+  }
+
+  const STATUS_BADGES = {
+    pending: { text: 'Por reservar', className: 'badge' },
+    booked: { text: 'Reservado', className: 'badge badge-booked' },
+  };
+
+  function telUrl(number) {
+    return 'tel:+34' + number.replace(/\s/g, '');
+  }
+
+  function renderItem(item) {
+    const badge = STATUS_BADGES[item.status];
+    const actions = [
+      item.map && h('a', { class: 'btn', href: mapsSearchUrl(item.map) }, 'Mapa'),
+      item.call && h('a', { class: 'btn', href: telUrl(item.call.number) }, 'Llamar a ' + item.call.to),
+      item.link && h('a', { class: 'btn', href: item.link.href }, item.link.text),
+      item.source && h('a', { class: 'btn', href: item.source }, 'Más info'),
+    ].filter(Boolean);
+
+    return h('li', null,
+      item.time && h('p', { class: 'time' }, item.time),
+      h('p', { class: 'item-title' }, item.title, badge && h('span', { class: badge.className }, badge.text)),
+      item.note && h('p', { class: 'item-note' }, item.note),
+      item.nero && h('p', { class: 'item-extra' },
+        h('span', { class: 'icon', 'aria-hidden': 'true' }, '🐕'),
+        h('span', null, h('strong', null, 'Nero: '), item.nero)),
+      item.info && h('p', { class: 'item-extra' },
+        h('span', { class: 'icon', 'aria-hidden': 'true' }, '📌'),
+        h('span', null, item.info)),
+      actions.length > 0 && h('div', { class: 'actions' }, actions));
+  }
+
+  document.getElementById('days').append(...DAYS.map((day) =>
+    h('article', { class: 'card' },
+      h('header', { class: 'day-head' },
+        h('span', { class: 'day-num' }, day.label),
+        h('h3', null, day.title),
+        day.date && h('span', { class: 'day-date' }, day.date)),
+      h('ol', { class: 'timeline' }, day.items.map(renderItem)))));
+
+  document.getElementById('places').append(...PLACES.map((group) =>
+    h('div', { class: 'card' },
+      h('h3', { class: 'group-title' }, group.group),
+      h('ul', { class: 'place-list' }, group.items.map((place) =>
+        h('li', null,
+          h('a', { href: mapsSearchUrl(place.query || place.name + ', Calasparra, Murcia, España') },
+            h('span', null, place.name),
+            h('span', { class: 'go', 'aria-hidden': 'true' }, 'Mapa ›'))))))));
+
+  // Copia en el móvil para que funcione sin conexión. Va antes que el resto para que un fallo
+  // más abajo no deje la app sin modo offline.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+
+  // Pestañas: el enlace (#plan, #casa, #sitios o un apartado dentro) decide qué se ve.
+  function hashTargetId() {
+    const raw = location.hash.slice(1);
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw; // enlace mal copiado, p. ej. "#%": se queda en la pestaña Plan
+    }
+  }
+
+  function showFromHash() {
+    const target = document.getElementById(hashTargetId());
+    const view = (target && target.closest('.view')) || document.getElementById('plan');
+    for (const section of document.querySelectorAll('.view')) section.hidden = section !== view;
+    for (const tab of document.querySelectorAll('.tabbar a')) {
+      if (tab.getAttribute('href') === '#' + view.id) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    }
+    if (target && target !== view) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', showFromHash);
+  showFromHash();
+
+  // Aviso para añadirla a la pantalla de inicio (solo en el móvil y fuera de la app instalada).
+  // Con prefijo: todas las webs de tonyvila.github.io comparten este almacenamiento.
+  const HINT_DISMISSED_KEY = 'calasparra:install-hint-dismissed';
+  const isInstalled = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(navigator.userAgent);
+  const hint = document.getElementById('install');
+  const hintText = document.getElementById('install-text');
+  const installButton = document.getElementById('install-button');
+  // Si el navegador bloquea el almacenamiento (p. ej. Safari con todas las cookies bloqueadas),
+  // el aviso simplemente no se recuerda.
+  function hintDismissed() {
+    try {
+      return localStorage.getItem(HINT_DISMISSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function rememberHintDismissed() {
+    try {
+      localStorage.setItem(HINT_DISMISSED_KEY, '1');
+    } catch {
+      // sin almacenamiento: volverá a salir la próxima vez
+    }
+  }
+  let installPrompt = null;
+
+  if (!isInstalled && !hintDismissed()) {
+    if (isIOS) {
+      hintText.textContent = 'Tenla como una app: pulsa Compartir y luego «Añadir a pantalla de inicio».';
+      hint.hidden = false;
+    } else if (isAndroid) {
+      hintText.textContent = 'Tenla como una app: menú ⋮ y luego «Añadir a pantalla de inicio».';
+      hint.hidden = false;
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    if (isInstalled || hintDismissed()) return;
+    installPrompt = event;
+    hintText.textContent = 'Instálala para tenerla como una app, también sin conexión.';
+    installButton.hidden = false;
+    hint.hidden = false;
+  });
+
+  installButton.addEventListener('click', () => {
+    hint.hidden = true;
+    if (installPrompt) installPrompt.prompt();
+    installPrompt = null;
+  });
+
+  document.getElementById('install-close').addEventListener('click', () => {
+    hint.hidden = true;
+    rememberHintDismissed();
+  });
+</script>
+</body>
+</html>
