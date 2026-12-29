@@ -201,6 +201,31 @@
   .place-go { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--sage-ink); font-size: 14px; font-weight: 600; }
   .place-go .i { width: 16px; height: 16px; }
 
+  /* Menú de una comida: página aparte, con botón para volver al Plan */
+  .is-subpage .app-header { display: none; }
+  .subpage-bar {
+    position: sticky; top: 0; z-index: 5;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: calc(env(safe-area-inset-top) + 8px) var(--gutter) 8px;
+    background: rgba(246, 245, 241, .92);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    backdrop-filter: saturate(1.4) blur(14px);
+  }
+  .back {
+    display: inline-flex; align-items: center; gap: 2px;
+    min-height: 44px; margin-left: -8px; padding: 0 14px 0 6px; border-radius: 999px;
+    color: var(--sage-ink); font-size: 16px; font-weight: 600; text-decoration: none;
+  }
+  .back .i { width: 22px; height: 22px; }
+  .back:active { background: var(--fill); }
+  .menu-note { margin-top: 4px; color: var(--muted); font-size: 15px; }
+  .dishes { list-style: none; margin: 0; padding: 0; }
+  .dishes li { padding: 12px 0; border-top: 1px solid var(--line); }
+  .dishes li:first-child { padding-top: 0; border-top: 0; }
+  .dishes li:last-child { padding-bottom: 0; }
+  .dish-name { font-size: 16px; font-weight: 500; }
+  .dish-detail { margin-top: 2px; color: var(--muted); font-size: 14px; }
+
   /* Barra de pestañas */
   .tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
@@ -216,9 +241,13 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     color: var(--muted); font-size: 12px; font-weight: 600; text-decoration: none;
   }
-  .tabbar .i { width: 24px; height: 24px; }
-  .tabbar a[aria-current="page"] { color: var(--sage-ink); }
-  .tabbar a[aria-current="page"] .i { stroke-width: 2.2; }
+  /* El icono va en una pastilla: la de la sección abierta se rellena, como el día elegido. */
+  .tabbar .i {
+    box-sizing: content-box; width: 24px; height: 24px; padding: 4px 18px; border-radius: 999px;
+    transition: background-color .2s, color .2s;
+  }
+  .tabbar a[aria-current="page"] { color: var(--sage-ink); font-weight: 700; }
+  .tabbar a[aria-current="page"] .i { background: var(--sage-ink); color: #fff; stroke-width: 2.1; }
 
   /* Aviso para instalarla */
   .install {
@@ -263,6 +292,7 @@
   <symbol id="i-glass" viewBox="0 0 24 24"><path d="M7 3h10l-1 6.5a4 4 0 0 1-8 0z"/><path d="M12 13.5V21M8.5 21h7"/></symbol>
   <symbol id="i-mountain" viewBox="0 0 24 24"><path d="M3 20l6.5-11 4 6.5 2.5-3.5L21 20z"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
 </svg>
 
 <header class="app-header page">
@@ -356,8 +386,10 @@
 
   // Cada actividad: time, title, note (qué hacer),
   // status ('pending' = por reservar, 'booked' = reservado), map (búsqueda en Google Maps),
-  // call ({ to, number }), link ({ href, text, icon }: botón a un apartado de la app o a otra web)
-  // y source (web con más información). Cada día: iso (fecha, para abrir el de hoy), weekday,
+  // call ({ to, number }), link ({ href, text, icon }: botón a un apartado de la app o a otra web),
+  // source (web con más información) y menu (botón «Ver menú», que abre su propia página:
+  // meal ('comida' o 'cena'), title (si no, el de la actividad), note, dishes (cada plato, como
+  // texto o { name, detail }) y place (restaurante: { name, address, carta, map, call })). Cada día: iso (fecha, para abrir el de hoy), weekday,
   // dayNumber y longDate (lo que se ve en el selector y en el título del día).
   const MAP_QUERIES = {
     torreDelReloj: 'Torre del Reloj Calasparra, Murcia, España',
@@ -388,7 +420,11 @@
         {
           time: '14:00–15:30',
           title: 'Comida en Casa del Cura',
-          note: 'Comida que traeremos nosotros: tortilla de patatas, ensalada y pechugas de la abuela.',
+          note: 'Comida que traeremos nosotros.',
+          menu: {
+            meal: 'comida',
+            dishes: ['Tortilla de patatas', 'Pechugas de la abuela', 'Ensalada', 'Pimiento italiano al horno', 'Jamón'],
+          },
         },
         {
           time: '16:00–17:30',
@@ -412,6 +448,18 @@
           time: '19:30',
           title: 'Cena en casa',
           note: 'Volver a la casa, guardar las compras y cenar tranquilamente en familia.',
+          menu: {
+            meal: 'cena',
+            title: 'Noche asiática',
+            dishes: [
+              'Gyozas y dumplings varios',
+              'Snacks asiáticos',
+              'Wakame y edamame',
+              'Okonomiyaki',
+              'Noodles de pollo con salsa coreana',
+              'Topokki',
+            ],
+          },
         },
         {
           time: '21:00',
@@ -444,6 +492,21 @@
           note: 'Arroz de marisco para 4 y arroz de conejo para 2, encargados. Mesa en terraza acristalada y climatizada.',
           map: MAP_QUERIES.asadorElValle,
           call: { to: 'el Asador', number: '641 117 820' },
+          menu: {
+            meal: 'comida',
+            note: 'Los dos arroces están encargados.',
+            dishes: [
+              { name: 'Arroz de marisco para 4', detail: 'Calamar, cigala, almeja y gamba. 20\u00a0€ por persona según su carta.' },
+              { name: 'Arroz de conejo para 2', detail: 'En su carta aparece con conejo y caracoles, a 16\u00a0€ por persona.' },
+            ],
+            place: {
+              name: 'Asador El Valle',
+              address: 'Av. Nuestra Señora de la Esperanza, 3. Calasparra.',
+              carta: 'https://asadorelvalle.es/#carta',
+              map: MAP_QUERIES.asadorElValle,
+              call: '641 117 820',
+            },
+          },
         },
         {
           time: '16:00–16:45',
@@ -456,8 +519,21 @@
           time: '20:00–00:00',
           title: 'Nochevieja familiar',
           note: 'Cena, juegos y campanadas en la casa. Opción: campanadas públicas en Torre del Reloj a medianoche (confirmar que se celebran antes de salir).',
-          map: MAP_QUERIES.torreDelReloj,
           source: 'https://www.fiestasmurcia.com/fiestas/calasparra/navidad',
+          menu: {
+            meal: 'cena',
+            title: 'Tapas variadas',
+            dishes: [
+              'Ensalada de marisco',
+              'Bocas de cangrejo',
+              'Gambones',
+              'Quesos, embutidos, salazones',
+              'Perdices con anchoa',
+              'Tartar de atún',
+              'Gildas',
+              '2 entrantes que hemos visto por Instagram',
+            ],
+          },
         },
       ],
     },
@@ -494,6 +570,10 @@
           time: '13:30–15:30',
           title: 'Barbacoa en Casa del Cura',
           note: 'Antonio prepara la barbacoa y comemos en familia, con la carne comprada el día 30 en Carnicería El Pipa.',
+          menu: {
+            meal: 'comida',
+            dishes: ['Carne a la barbacoa', 'Pimiento italiano a la barbacoa', 'Ensalada'],
+          },
         },
         {
           time: '15:30 en adelante',
@@ -504,6 +584,7 @@
           time: '20:30',
           title: 'Cena en casa',
           note: 'Cena tranquila en familia en Casa del Cura.',
+          menu: { meal: 'cena', dishes: ['Sobras'] },
         },
       ],
     },
@@ -526,6 +607,7 @@
           time: '13:30–15:00',
           title: 'Comida en Casa del Cura',
           note: 'Comer en familia en la casa antes de emprender el viaje de vuelta.',
+          menu: { meal: 'comida', dishes: ['Ensalada', 'Espaguetis a la carbonara'] },
         },
         {
           time: '15:00 en adelante',
@@ -626,17 +708,74 @@
     return h('a', { class: 'action', href }, icon(iconName), h('span', null, label));
   }
 
-  function renderItem(item) {
+  // Páginas de menú: cada una es una vista más (#menu-<fecha>-<comida>), oculta hasta que se abre.
+  const MEAL_LABELS = { comida: 'Comida', cena: 'Cena' };
+  const menuEvents = new Map(); // id de la página de menú → su actividad en el Plan
+
+  function menuId(day, item) {
+    return 'menu-' + day.iso + '-' + item.menu.meal;
+  }
+
+  // Abrir desde el Plan deja marcada la entrada del historial: así «Volver» sabe que puede ir atrás.
+  function openMenu(event) {
+    event.preventDefault();
+    const hash = event.currentTarget.getAttribute('href');
+    if (location.hash !== hash) history.pushState({ fromPlan: true }, '', hash);
+    showFromHash();
+  }
+
+  // Si el menú se abrió con un enlace directo, no hay a dónde ir atrás: se cambia por el Plan.
+  function closeMenu(event) {
+    event.preventDefault();
+    if (history.state && history.state.fromPlan) history.back();
+    else location.replace('#plan');
+  }
+
+  function renderMenuPage(day, dayIndex, item) {
+    const menu = item.menu;
+    const id = menuId(day, item);
+    const back = h('a', { class: 'back', href: '#plan' }, icon('back'), 'Volver');
+    back.addEventListener('click', closeMenu);
+    const place = menu.place;
+    return h('section', {
+      class: 'view subpage', id, hidden: '',
+      'data-tab': 'plan', 'data-day': String(dayIndex), 'aria-labelledby': id + '-title',
+    },
+      h('div', { class: 'subpage-bar' }, back),
+      h('header', { class: 'day-heading' },
+        h('p', { class: 'day-kicker' }, MEAL_LABELS[menu.meal] + ' · ' + day.longDate),
+        h('h2', { id: id + '-title' }, menu.title || item.title),
+        menu.note && h('p', { class: 'menu-note' }, menu.note)),
+      h('article', { class: 'card' },
+        h('ul', { class: 'dishes' }, menu.dishes.map((dish) => {
+          const { name, detail } = typeof dish === 'string' ? { name: dish } : dish;
+          return h('li', null,
+            h('p', { class: 'dish-name' }, name),
+            detail && h('p', { class: 'dish-detail' }, detail));
+        }))),
+      place && h('article', { class: 'card' },
+        h('h3', { class: 'card-title' }, place.name),
+        h('p', { class: 'card-text' }, place.address),
+        h('div', { class: 'actions is-multi' },
+          h('a', { class: 'action primary', href: place.carta }, icon('external'), h('span', null, 'Ver la carta')),
+          actionLink('pin', 'Mapa', mapsSearchUrl(place.map)),
+          actionLink('phone', 'Llamar', telUrl(place.call)))));
+  }
+
+  function renderItem(item, day) {
     const badge = STATUS_BADGES[item.status];
     const time = splitTime(item.time);
+    const menuLink = item.menu && actionLink('utensils', 'Ver menú', '#' + menuId(day, item));
+    if (menuLink) menuLink.addEventListener('click', openMenu);
     const actions = [
+      menuLink,
       item.map && actionLink('pin', 'Mapa', mapsSearchUrl(item.map)),
       item.call && actionLink('phone', 'Llamar a ' + item.call.to, telUrl(item.call.number)),
       item.link && actionLink(item.link.icon, item.link.text, item.link.href),
       item.source && actionLink('external', 'Más info', item.source),
     ].filter(Boolean);
 
-    return h('li', { class: badge ? 'event is-' + item.status : 'event' },
+    const event = h('li', { class: badge ? 'event is-' + item.status : 'event' },
       h('div', { class: 'event-time' },
         item.time && h('span', { class: 'visually-hidden' }, item.time),
         time.start && h('span', { class: 'start', 'aria-hidden': 'true' }, time.start),
@@ -647,6 +786,8 @@
         h('h3', { class: 'event-title' }, item.title),
         item.note && h('p', { class: 'event-note' }, item.note),
         actions.length > 0 && h('div', { class: actions.length > 1 ? 'actions is-multi' : 'actions' }, actions)));
+    if (item.menu) menuEvents.set(menuId(day, item), event);
+    return event;
   }
 
   // Selector de días: durante el viaje se abre el día de hoy; antes y después, el primero.
@@ -665,8 +806,11 @@
       h('header', { class: 'day-heading' },
         h('p', { class: 'day-kicker' }, day.label + ' · ' + day.longDate),
         h('h2', { id: id + '-title' }, day.title)),
-      h('ol', { class: 'timeline' }, day.items.map(renderItem)));
+      h('ol', { class: 'timeline' }, day.items.map((item) => renderItem(item, day))));
   });
+
+  const menuPages = DAYS.flatMap((day, dayIndex) =>
+    day.items.filter((item) => item.menu).map((item) => renderMenuPage(day, dayIndex, item)));
 
   const dayChips = DAYS.map((day, index) => h('button', {
     class: 'day-chip',
@@ -687,7 +831,10 @@
     });
   }
 
+  let selectedDayIndex = 0;
+
   function selectDay(index) {
+    selectedDayIndex = index;
     dayPanels.forEach((panel, i) => { panel.hidden = i !== index; });
     dayChips.forEach((chip, i) => chip.setAttribute('aria-pressed', String(i === index)));
     // Si la lista ya estaba bajada, el día nuevo empieza justo debajo del selector.
@@ -698,6 +845,7 @@
   }
 
   document.getElementById('days').append(...dayPanels);
+  document.querySelector('main').append(...menuPages);
   document.getElementById('day-bar').append(...dayChips);
   dayChips.forEach((chip, index) => chip.addEventListener('click', () => selectDay(index)));
   labelChips();
@@ -736,15 +884,33 @@
     }
   }
 
+  let currentView = null;
+  let planReturn = null; // día y altura del Plan cuando se salió de él, para volver al mismo sitio
+
   function showFromHash() {
     const target = document.getElementById(hashTargetId());
     const view = (target && target.closest('.view')) || document.getElementById('plan');
+    const previous = currentView;
+    currentView = view;
+    // Al volver de un menú al Plan, se enseña el día de esa comida.
+    const backFromMenu = previous !== null && previous.classList.contains('subpage')
+      && view.id === 'plan' && (!target || target === view);
+    if (previous && previous.id === 'plan' && view !== previous) {
+      planReturn = { day: selectedDayIndex, y: window.scrollY };
+    }
+    if (backFromMenu) selectDay(Number(previous.dataset.day)); // con el Plan aún oculto, no mueve la página
+
     for (const section of document.querySelectorAll('.view')) section.hidden = section !== view;
+    document.body.classList.toggle('is-subpage', view.classList.contains('subpage'));
+    const tabId = view.dataset.tab || view.id; // un menú cuenta como parte del Plan
     for (const tab of document.querySelectorAll('.tabbar a')) {
-      if (tab.getAttribute('href') === '#' + view.id) tab.setAttribute('aria-current', 'page');
+      if (tab.getAttribute('href') === '#' + tabId) tab.setAttribute('aria-current', 'page');
       else tab.removeAttribute('aria-current');
     }
+
     if (target && target !== view) target.scrollIntoView();
+    else if (backFromMenu && planReturn && planReturn.day === selectedDayIndex) window.scrollTo(0, planReturn.y);
+    else if (backFromMenu) menuEvents.get(previous.id).scrollIntoView({ block: 'center' });
     else window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', showFromHash);
